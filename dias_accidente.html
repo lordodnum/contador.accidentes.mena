@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Accidentes Mena</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background-color: #e74c3c;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .stats-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin: 1rem;
+            text-align: center;
+            flex: 1;
+            min-width: 250px;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 0.5rem 0;
+        }
+        
+        .stat-label {
+            font-size: 1.2rem;
+            color: #666;
+        }
+        
+        .form-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        h2 {
+            color: #e74c3c;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        button {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #c0392b;
+        }
+        
+        .history-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f9f9f9;
+            font-weight: bold;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: #333;
+            color: white;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-container {
+                flex-direction: column;
+            }
+            
+            .stat-card {
+                margin: 0.5rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Contador de Accidentes Mena</h1>
+        <p>Sistema de registro y seguimiento de incidentes</p>
+    </header>
+    
+    <div class="container">
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-number" id="total-accidents">0</div>
+                <div class="stat-label">Total de Accidentes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="this-month">0</div>
+                <div class="stat-label">Este Mes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="severity-high">0</div>
+                <div class="stat-label">Alta Gravedad</div>
+            </div>
+        </div>
+        
+        <div class="form-container">
+            <h2>Registrar Nuevo Accidente</h2>
+            <form id="accident-form">
+                <div class="form-group">
+                    <label for="date">Fecha del Accidente</label>
+                    <input type="date" id="date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="type">Tipo de Accidente</label>
+                    <select id="type" required>
+                        <option value="">Seleccione un tipo</option>
+                        <option value="caida">Caída</option>
+                        <option value="colision">Colisión</option>
+                        <option value="atrapamiento">Atrapamiento</option>
+                        <option value="corte">Corte/Herida</option>
+                        <option value="quemadura">Quemadura</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="severity">Gravedad</label>
+                    <select id="severity" required>
+                        <option value="">Seleccione la gravedad</option>
+                        <option value="leve">Leve</option>
+                        <option value="moderado">Moderado</option>
+                        <option value="grave">Grave</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Descripción</label>
+                    <textarea id="description" placeholder="Describa brevemente el accidente"></textarea>
+                </div>
+                
+                <button type="submit">Registrar Accidente</button>
+            </form>
+        </div>
+        
+        <div class="history-container">
+            <h2>Historial de Accidentes</h2>
+            <table id="accident-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Gravedad</th>
+                        <th>Descripción</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="accident-list">
+                    <!-- Los registros se agregarán aquí dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Sistema de Contador de Accidentes Mena &copy; 2023</p>
+    </footer>
+    
+    <script>
+        // Variables para almacenar los accidentes
+        let accidents = JSON.parse(localStorage.getItem('accidents')) || [];
+        
+        // Elementos del DOM
+        const accidentForm = document.getElementById('accident-form');
+        const accidentList = document.getElementById('accident-list');
+        const totalAccidentsElement = document.getElementById('total-accidents');
+        const thisMonthElement = document.getElementById('this-month');
+        const severityHighElement = document.getElementById('severity-high');
+        
+        // Función para actualizar las estadísticas
+        function updateStats() {
+            // Total de accidentes
+            totalAccidentsElement.textContent = accidents.length;
+            
+            // Accidentes este mes
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const thisMonthAccidents = accidents.filter(accident => {
+                const accidentDate = new Date(accident.date);
+                return accidentDate.getMonth() === currentMonth && 
+                       accidentDate.getFullYear() === currentYear;
+            });
+            thisMonthElement.textContent = thisMonthAccidents.length;
+            
+            // Accidentes de alta gravedad
+            const highSeverityAccidents = accidents.filter(accident => accident.severity === 'grave');
+            severityHighElement.textContent = highSeverityAccidents.length;
+        }
+        
+        // Función para renderizar la lista de accidentes
+        function renderAccidentList() {
+            accidentList.innerHTML = '';
+            
+            if (accidents.length === 0) {
+                accidentList.innerHTML = '<tr><td colspan="5" style="text-align: center;">No hay accidentes registrados</td></tr>';
+                return;
+            }
+            
+            // Ordenar accidentes por fecha (más recientes primero)
+            const sortedAccidents = [...accidents].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedAccidents.forEach((accident, index) => {
+                const row = document.createElement('tr');
+                
+                // Formatear fecha
+                const date = new Date(accident.date);
+                const formattedDate = `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
+                
+                // Traducir tipo y gravedad
+                const typeTranslations = {
+                    'caida': 'Caída',
+                    'colision': 'Colisión',
+                    'atrapamiento': 'Atrapamiento',
+                    'corte': 'Corte/Herida',
+                    'quemadura': 'Quemadura',
+                    'otro': 'Otro'
+                };
+                
+                const severityTranslations = {
+                    'leve': 'Leve',
+                    'moderado': 'Moderado',
+                    'grave': 'Grave'
+                };
+                
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td>${typeTranslations[accident.type]}</td>
+                    <td>${severityTranslations[accident.severity]}</td>
+                    <td>${accident.description}</td>
+                    <td>
+                        <button class="delete-btn" data-index="${index}">Eliminar</button>
+                    </td>
+                `;
+                
+                accidentList.appendChild(row);
+            });
+            
+            // Agregar event listeners a los botones de eliminar
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteAccident(index);
+                });
+            });
+        }
+        
+        // Función para eliminar un accidente
+        function deleteAccident(index) {
+            if (confirm('¿Está seguro de que desea eliminar este registro de accidente?')) {
+                accidents.splice(index, 1);
+                localStorage.setItem('accidents', JSON.stringify(accidents));
+                renderAccidentList();
+                updateStats();
+            }
+        }
+        
+        // Manejar el envío del formulario
+        accidentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Obtener valores del formulario
+            const date = document.getElementById('date').value;
+            const type = document.getElementById('type').value;
+            const severity = document.getElementById('severity').value;
+            const description = document.getElementById('description').value;
+            
+            // Crear nuevo objeto accidente
+            const newAccident = {
+                date,
+                type,
+                severity,
+                description
+            };
+            
+            // Agregar a la lista
+            accidents.push(newAccident);
+            
+            // Guardar en localStorage
+            localStorage.setItem('accidents', JSON.stringify(accidents));
+            
+            // Actualizar la interfaz
+            renderAccidentList();
+            updateStats();
+            
+            // Resetear formulario
+            accidentForm.reset();
+            
+            // Mostrar mensaje de éxito
+            alert('Accidente registrado correctamente');
+        });
+        
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            renderAccidentList();
+            
+            // Establecer la fecha actual como valor predeterminado
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            document.getElementById('date').value = formattedDate;
+        });
+    </script>
+</body>
+</html>
